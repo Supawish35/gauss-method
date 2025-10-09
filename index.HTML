@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>การคูณเมทริกซ์ N x N</title>
+  <style>
+    body { 
+      font-family: sans-serif; 
+      padding: 20px; 
+    }
+    .input-size {
+        margin-bottom: 20px;
+    }
+    /* ใช้ Grid เพื่อจัดเรียงช่องกรอกค่า */
+    .matrix-container {
+        display: flex;
+        gap: 30px; /* ระยะห่างระหว่างเมทริกซ์ A และ B */
+        margin-bottom: 20px;
+    }
+    .matrix {
+      /* ไม่กำหนด grid-template-columns ตายตัว ให้ JS จัดการ */
+      display: inline-grid; 
+      gap: 5px; 
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+    input[type=number] {
+      width: 40px; 
+      padding: 4px; 
+      text-align: center; 
+    }
+    .result-matrix {
+        margin-top: 20px;
+    }
+    .buttons button {
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>การคำนวณเมทริกซ์ N x N</h1>
+
+  <div class="input-size">
+    <label for="matrixSize">กรอกขนาดเมทริกซ์ ($N \times N$):</label>
+    <input type="number" id="matrixSize" value="3" min="2" max="10">
+    <button onclick="generateMatrices()">สร้างเมทริกซ์</button>
+  </div>
+
+  <hr>
+
+  <h2>กรอกค่าเมทริกซ์</h2>
+  
+  <div id="matricesContainer" class="matrix-container">
+    </div>
+
+  <div class="buttons">
+      <button onclick="calculateProduct()">คำนวณผลคูณ ($\mathbf{A} \times \mathbf{B}$)</button>
+  </div>
+  
+  <hr>
+
+  <h2>ผลลัพธ์การคูณ ($\mathbf{A} \times \mathbf{B}$)</h2>
+  <div id="results" class="result-matrix">
+    <p>กด 'สร้างเมทริกซ์' และ 'คำนวณผลคูณ' เพื่อดูผลลัพธ์</p>
+  </div>
+
+  <script>
+     let currentSize = 0;
+
+// 1. สร้างช่องกรอกค่าเมทริกซ์ตามขนาด N
+    function generateMatrices() {
+    const sizeInput = document.getElementById('matrixSize');
+    const N = parseInt(sizeInput.value);
+
+    if (N < 2 || N > 10 || isNaN(N)) {
+        alert("กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10");
+        return;
+    }
+    currentSize = N;
+    const container = document.getElementById('matricesContainer');
+    container.innerHTML = ''; // ล้างเมทริกซ์เดิม
+
+    // ฟังก์ชันช่วยสร้าง HTML สำหรับเมทริกซ์ A หรือ B
+    function createMatrixHTML(prefix) {
+        let html = `<div><h3>เมทริกซ์ ${prefix.toUpperCase()}</h3><div class="matrix" id="matrix-${prefix}">`;
+        
+        // กำหนด style ให้ grid-template-columns ให้สอดคล้องกับขนาด N
+        const matrixDiv = document.createElement('div');
+        matrixDiv.className = 'matrix';
+        matrixDiv.id = `matrix-${prefix}`;
+        matrixDiv.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+        
+        for (let i = 1; i <= N; i++) {
+            for (let j = 1; j <= N; j++) {
+                // ใช้ name="a11", "b23" เป็นต้น เพื่อระบุตำแหน่ง
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.name = `${prefix}${i}${j}`;
+                input.value = 0;
+                matrixDiv.appendChild(input);
+            }
+        }
+        
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = `<h3>เมทริกซ์ ${prefix.toUpperCase()}</h3>`;
+        wrapper.appendChild(matrixDiv);
+        return wrapper;
+    }
+
+    container.appendChild(createMatrixHTML('a'));
+    container.appendChild(createMatrixHTML('b'));
+    
+    document.getElementById('results').innerHTML = '<p>พร้อมสำหรับการคำนวณแล้ว</p>';
+}
+
+// 2. ดึงค่าเมทริกซ์จาก Form
+    function getMatrixValues(prefix) {
+    const N = currentSize;
+    let matrix = [];
+    for (let i = 1; i <= N; i++) {
+        let row = [];
+        for (let j = 1; j <= N; j++) {
+            const name = `${prefix}${i}${j}`;
+            // ใช้ querySelector เพื่อหา input field ด้วย name
+            const input = document.querySelector(`input[name="${name}"]`);
+            // ใช้ parseFloat และ || 0 เพื่อจัดการกรณีค่าว่าง
+            row.push(parseFloat(input.value) || 0); 
+        }
+        matrix.push(row);
+    }
+    return matrix;
+    }
+
+// 3. คำนวณผลคูณ (A x B) และแสดงผล
+    function calculateProduct() {
+    if (currentSize === 0) {
+        alert("กรุณากด 'สร้างเมทริกซ์' ก่อน");
+        return;
+    }
+    
+    const N = currentSize;
+    const A = getMatrixValues('a');
+    const B = getMatrixValues('b');
+    let C = Array(N).fill(0).map(() => Array(N).fill(0)); // ผลลัพธ์ C
+
+    // สูตรการคูณเมทริกซ์: C[i][j] = Sum(A[i][k] * B[k][j])
+    for (let i = 0; i < N; i++) { // แถวของ A
+        for (let j = 0; j < N; j++) { // คอลัมน์ของ B
+            let sum = 0;
+            for (let k = 0; k < N; k++) { // ตัวคูณร่วม
+                sum += A[i][k] * B[k][j];
+            }
+            C[i][j] = sum;
+        }
+    }
+
+    // แสดงผลลัพธ์
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.innerHTML = '<h3>ผลลัพธ์ ($\mathbf{A} \times \mathbf{B}$)</h3>';
+    
+    // สร้าง HTML สำหรับเมทริกซ์ผลลัพธ์
+    let html = `<div class="matrix" style="grid-template-columns: repeat(${N}, 1fr);">`;
+    C.forEach(row => {
+        row.forEach(cell => {
+            // แสดงผลลัพธ์เป็นช่องกรอกข้อความ (readonly) และปรับเป็นทศนิยม 2 ตำแหน่ง
+            html += `<input type="text" value="${cell.toFixed(2)}" readonly>`;
+        });
+    });
+    html += `</div>`;
+    
+    resultsDiv.innerHTML += html;
+    }
+
+// เรียกใช้ generateMatrices() เมื่อโหลดหน้าเว็บครั้งแรกด้วยค่าเริ่มต้น 3x3
+    document.addEventListener('DOMContentLoaded', generateMatrices);
+  </script>
+</body>
+</html>
