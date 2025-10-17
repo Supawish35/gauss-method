@@ -1,5 +1,3 @@
-console.log("Hello World");
-
 import {Matrix} from "./matrix.js";  // import Metrix class from matrix.js
 
 let currentSize = 0; //! global variable
@@ -159,7 +157,6 @@ function showResults(matrix) {
     //? map the matrix to show a result of the matrix
     matrix.forEach((value, index) => {
         value = isNaN(value) ? 0 : value; //? check if a value is NaN
-
         //? add the element to show a result of the matrix
         const result = document.createElement('span');
         result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
@@ -177,10 +174,8 @@ function calculate() {
 
     // Create augmented matrix
     const augmentedMatrix = a.map((row, i) => [...row, b[i][0]]);
-    console.log(augmentedMatrix);
 
     let x = gaussElimination(augmentedMatrix);
-    console.log(x);
     showResults(x);
 }
 

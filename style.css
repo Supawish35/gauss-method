@@ -16,7 +16,7 @@ h1, h2 {
 .container {
     background: #fff;
     padding: 30px 10px;
-    border-radius: 10px;
+    border-radius: 50px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
     width: 100%;
     max-width: 1000px;
@@ -27,7 +27,7 @@ h1, h2 {
 .input-size {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     margin-bottom: 20px;
     justify-content: center;
 }
@@ -84,7 +84,7 @@ button {
     font-size: 16px;
     font-weight: 500;
     border: none;
-    border-radius: 5px;
+    border-radius: 25px;
     cursor: pointer;
     transition: background-color 0.3s, transform 0.2s;
     background-color: #343cdb;
