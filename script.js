@@ -19,33 +19,52 @@ function generateMatrices() {
 
     // ฟังก์ชันช่วยสร้าง HTML สำหรับเมทริกซ์ A หรือ B
     function createMatrixHTML(prefix) {
-        let html = `<div><h3>เมทริกซ์ ${prefix.toUpperCase()}</h3><div class="matrix" id="matrix-${prefix}">`;
-
-        // กำหนด style ให้ grid-template-columns ให้สอดคล้องกับขนาด N
+        const N = currentSize;
         const matrixDiv = document.createElement('div');
         matrixDiv.className = 'matrix';
         matrixDiv.id = `matrix-${prefix}`;
 
         if (prefix === 'a') {
-            matrixDiv.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+            matrixDiv.style.gridTemplateColumns = `repeat(${N}, auto)`;
             for (let i = 1; i <= N; i++) {
                 for (let j = 1; j <= N; j++) {
-                    // ใช้ name="a11", "b23" เป็นต้น เพื่อระบุตำแหน่ง
+                    const inputContainer = document.createElement('div');
+                    inputContainer.className = 'input-group';
+
+                    const label = document.createElement('div');
+                    label.className = 'matrix-label';
+                    label.innerHTML = `X<sub>${j} </sub>`;
+                    
+
                     const input = document.createElement('input');
                     input.type = 'number';
                     input.name = `${prefix}${i}${j}`;
                     input.value = 0;
-                    matrixDiv.appendChild(input);
+
+                    inputContainer.appendChild(input);
+                    inputContainer.appendChild(label);
+                    matrixDiv.appendChild(inputContainer);
                 }
             }
         } else { // For vector b
-            matrixDiv.style.gridTemplateColumns = `1fr`;
+            matrixDiv.style.gridTemplateColumns = `auto`;
             for (let i = 1; i <= N; i++) {
+                const inputContainer = document.createElement('div');
+                inputContainer.className = 'input-group';
+
+                const label = document.createElement('div');
+                label.className = 'matrix-label';
+                label.innerHTML = `C<sub>${i}</sub>`;
+                
+                
                 const input = document.createElement('input');
                 input.type = 'number';
                 input.name = `${prefix}${i}1`;
                 input.value = 0;
-                matrixDiv.appendChild(input);
+                
+                inputContainer.appendChild(input);
+                inputContainer.appendChild(label);
+                matrixDiv.appendChild(inputContainer);
             }
         }
 
@@ -96,13 +115,9 @@ function showResults(matrix) {
     resultMatrix.className = 'matrix';
 
     matrix.forEach((value, index) => {
-        const label = document.createElement('span');
-        label.innerHTML = `X<sub>${index + 1}</sub> =`;
-        resultMatrix.appendChild(label);
-
-        const input = document.createElement('span');
-        input.innerHTML = value.toFixed(4);
-        resultMatrix.appendChild(input);
+        const result = document.createElement('span');
+        result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
+        resultMatrix.appendChild(result);
     });
 
     resultsDiv.appendChild(resultMatrix);
@@ -124,7 +139,7 @@ function gaussElimination(matrix){
             }
         }
         if(maxRow !== i){
-            m.swapRows(i, maxRow); //* swap the max row with current row
+            m.swapRows(i, maxRow); //* swap the max row with a current row
         }
 
         //? using formula
@@ -163,9 +178,8 @@ function calculate() {
     showResults(x);
 }
 
-//? เรียกใช้ generateMatrices() เมื่อโหลดหน้าเว็บครั้งแรกด้วยค่าเริ่มต้น 3x3
 function initialize() {
-    document.addEventListener('DOMContentLoaded', generateMatrices);
+    generateMatrices(); //? เรียกใช้ generateMatrices() เมื่อโหลดหน้าเว็บครั้งแรกด้วยค่าเริ่มต้น 3x3
 
     const createMatrix = document.getElementById('createMatrix');
     const calculateButton = document.getElementById('calculateBtn');
@@ -174,4 +188,4 @@ function initialize() {
     calculateButton.addEventListener('click', calculate);
 }
 
-initialize()
+document.addEventListener('DOMContentLoaded', initialize);
