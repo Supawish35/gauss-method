@@ -1,5 +1,6 @@
 export class Matrix {
     #data;
+
     constructor(data) {
         this.#data = data;
     }

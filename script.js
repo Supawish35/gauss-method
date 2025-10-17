@@ -4,26 +4,23 @@ import {Matrix} from "./matrix.js";  // import Metrix class from matrix.js
 
 let currentSize = 0; //! global variable
 
+//? plus function
 function plus_Btn() {
     const sizeInput = document.getElementById('matrixSize');
-    if (sizeInput.value === `10`) {
-        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10`);
+    if (sizeInput.value === `7`) {
+        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7`);
     }
     sizeInput.value = parseInt(sizeInput.value) + 1;
     generateMatrices();
-
-
 }
 
 function minus_Btn() {
     const sizeInput = document.getElementById('matrixSize');
     if (sizeInput.value === `2`) {
-        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10`);
+        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7`);
     }
     sizeInput.value = parseInt(sizeInput.value) - 1;
     generateMatrices();
-
-
 }
 
 //? 1. สร้างช่องกรอกค่าเมทริกซ์ตามขนาด N
@@ -31,77 +28,55 @@ function generateMatrices() {
     const sizeInput = document.getElementById('matrixSize');
     const N = parseInt(sizeInput.value);
 
-    if (N < 2 || N > 10 || isNaN(N)) {
-        alert("กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10");
+    if (N < 2 || N > 7 || isNaN(N)) {
+        alert("กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7");
         return;
     }
     currentSize = N;
-    const container = document.getElementById('matricesContainer');
-    container.innerHTML = ''; // ล้างเมทริกซ์เดิม
+    const container = document.getElementById('matrixContainer');
+    container.innerHTML = ''; // Clear previous matrix
 
-    // ฟังก์ชันช่วยสร้าง HTML สำหรับเมทริกซ์ A หรือ B
-    function createMatrixHTML(prefix) {
-        const N = currentSize;
-        const matrixDiv = document.createElement('div');
-        matrixDiv.className = 'matrix';
-        matrixDiv.id = `matrix-${prefix}`;
+    const matrixDiv = document.createElement('div');
+    matrixDiv.className = 'matrix';
+    matrixDiv.style.gridTemplateColumns = `repeat(${N + 2}, auto)`; // N columns for A, 1 for =, 1 for B
 
-        if (prefix === 'a') {
-            matrixDiv.style.gridTemplateColumns = `repeat(${N + 1}, auto)`;
-            for (let i = 1; i <= N; i++) {
-                const rowNum = document.createElement('div');
-                rowNum.className = 'matrix-label input-group';
-                rowNum.innerHTML = `${i}.`;
-                matrixDiv.appendChild(rowNum);
+    for (let i = 1; i <= N; i++) {
+        for (let j = 1; j <= N; j++) {
+            const inputContainer = document.createElement('div');
+            inputContainer.className = 'input-group';
 
-                for (let j = 1; j <= N; j++) {
-                    const inputContainer = document.createElement('div');
-                    inputContainer.className = 'input-group';
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.name = `a${i}${j}`;
+            input.value = 0;
 
-                    const label = document.createElement('div');
-                    label.className = 'matrix-label';
-                    label.innerHTML = `X<sub>${j} </sub>`;
+            const label = document.createElement('div');
+            label.className = 'matrix-label';
+            label.innerHTML = `X<sub>${j}</sub>`;
 
-                    const input = document.createElement('input');
-                    input.type = 'number';
-                    input.name = `${prefix}${i}${j}`;
-                    input.value = 0;
-
-                    inputContainer.appendChild(input);
-                    inputContainer.appendChild(label);
-                    matrixDiv.appendChild(inputContainer);
-                }
-            }
-        } else { // For vector b
-            matrixDiv.style.gridTemplateColumns = `auto`;
-            for (let i = 1; i <= N; i++) {
-                const inputContainer = document.createElement('div');
-                inputContainer.className = 'input-group';
-
-                const label = document.createElement('div');
-                label.className = 'matrix-label';
-                label.innerHTML = `C<sub>${i}</sub>`;
-
-
-                const input = document.createElement('input');
-                input.type = 'number';
-                input.name = `${prefix}${i}1`;
-                input.value = 0;
-
-                inputContainer.appendChild(input);
-                inputContainer.appendChild(label);
-                matrixDiv.appendChild(inputContainer);
-            }
+            inputContainer.appendChild(input);
+            inputContainer.appendChild(label);
+            matrixDiv.appendChild(inputContainer);
         }
 
-        const wrapper = document.createElement('div');
-        wrapper.innerHTML = `<h3>เมทริกซ์ ${prefix.toUpperCase()}</h3>`;
-        wrapper.appendChild(matrixDiv);
-        return wrapper;
+        const equals = document.createElement('div');
+        equals.className = 'matrix-label';
+        equals.innerHTML = '=';
+        matrixDiv.appendChild(equals);
+
+        const inputContainer = document.createElement('div');
+        inputContainer.className = 'input-group';
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.name = `b${i}1`;
+        input.value = 0;
+
+        inputContainer.appendChild(input);
+        matrixDiv.appendChild(inputContainer);
     }
 
-    container.appendChild(createMatrixHTML('a'));
-    container.appendChild(createMatrixHTML('b'));
+    container.appendChild(matrixDiv);
 
     document.getElementById('results').innerHTML = '<p>พร้อมสำหรับการคำนวณแล้ว</p>';
 }
@@ -222,7 +197,7 @@ function initialize() {
     plusBtn.addEventListener('click', plus_Btn)
     createMatrix.addEventListener('click', generateMatrices);
     calculateButton.addEventListener('click', calculate);
-    sizeInput.addEventListener('change', generateMatrices);
+    sizeInput.addEventListener('input', generateMatrices);
 }
 
 document.addEventListener('DOMContentLoaded', initialize);
