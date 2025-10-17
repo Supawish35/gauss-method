@@ -4,6 +4,28 @@ import {Matrix} from "./matrix.js";  // import Metrix class from matrix.js
 
 let currentSize = 0; //! global variable
 
+function plus_Btn() {
+    const sizeInput = document.getElementById('matrixSize');
+    if (sizeInput.value === `10`) {
+        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10`);
+    }
+    sizeInput.value = parseInt(sizeInput.value) + 1;
+    generateMatrices();
+
+
+}
+
+function minus_Btn() {
+    const sizeInput = document.getElementById('matrixSize');
+    if (sizeInput.value === `2`) {
+        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 10`);
+    }
+    sizeInput.value = parseInt(sizeInput.value) - 1;
+    generateMatrices();
+
+
+}
+
 //? 1. สร้างช่องกรอกค่าเมทริกซ์ตามขนาด N
 function generateMatrices() {
     const sizeInput = document.getElementById('matrixSize');
@@ -25,8 +47,13 @@ function generateMatrices() {
         matrixDiv.id = `matrix-${prefix}`;
 
         if (prefix === 'a') {
-            matrixDiv.style.gridTemplateColumns = `repeat(${N}, auto)`;
+            matrixDiv.style.gridTemplateColumns = `repeat(${N + 1}, auto)`;
             for (let i = 1; i <= N; i++) {
+                const rowNum = document.createElement('div');
+                rowNum.className = 'matrix-label input-group';
+                rowNum.innerHTML = `${i}.`;
+                matrixDiv.appendChild(rowNum);
+
                 for (let j = 1; j <= N; j++) {
                     const inputContainer = document.createElement('div');
                     inputContainer.className = 'input-group';
@@ -34,7 +61,6 @@ function generateMatrices() {
                     const label = document.createElement('div');
                     label.className = 'matrix-label';
                     label.innerHTML = `X<sub>${j} </sub>`;
-                    
 
                     const input = document.createElement('input');
                     input.type = 'number';
@@ -55,13 +81,13 @@ function generateMatrices() {
                 const label = document.createElement('div');
                 label.className = 'matrix-label';
                 label.innerHTML = `C<sub>${i}</sub>`;
-                
-                
+
+
                 const input = document.createElement('input');
                 input.type = 'number';
                 input.name = `${prefix}${i}1`;
                 input.value = 0;
-                
+
                 inputContainer.appendChild(input);
                 inputContainer.appendChild(label);
                 matrixDiv.appendChild(inputContainer);
@@ -105,7 +131,7 @@ function showResults(matrix) {
         alert("กรุณากด 'สร้างเมทริกซ์' ก่อน");
         return;
     }
-    
+
     // แสดงผลลัพธ์
     const resultsDiv = document.getElementById('results');
     resultsDiv.innerHTML = ''; // Clear previous results
@@ -114,9 +140,14 @@ function showResults(matrix) {
     const resultMatrix = document.createElement('div');
     resultMatrix.className = 'matrix';
 
+    //? map the matrix to show a result of the matrix
     matrix.forEach((value, index) => {
+        value = isNaN(value) ? 0 : value; //? check if a value is NaN
+
+        //? add the element to show a result of the matrix
         const result = document.createElement('span');
         result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
+        result.className = 'matrix-label';
         resultMatrix.appendChild(result);
     });
 
@@ -125,27 +156,27 @@ function showResults(matrix) {
 
 
 //AI
-function gaussElimination(matrix){
+function gaussElimination(matrix) {
     const m = new Matrix(matrix);
     const n = m.length();
 
-    for(let i = 0; i < n; i++){
+    for (let i = 0; i < n; i++) {
 
         //? pivoting
         let maxRow = i;
-        for(let k = i + 1; k < n; k++){
-            if(Math.abs(m.getData(k, i)) > Math.abs(m.getData(maxRow, i))){
+        for (let k = i + 1; k < n; k++) {
+            if (Math.abs(m.getData(k, i)) > Math.abs(m.getData(maxRow, i))) {
                 maxRow = k;
             }
         }
-        if(maxRow !== i){
+        if (maxRow !== i) {
             m.swapRows(i, maxRow); //* swap the max row with a current row
         }
 
         //? using formula
-        for(let j = i + 1; j < n; j++){
+        for (let j = i + 1; j < n; j++) {
             const u = m.getData(j, i) / m.getData(i, i); //* u in formula
-            for(let k = i; k < n + 1; k++){
+            for (let k = i; k < n + 1; k++) {
                 m.setData(m.getData(j, k) - u * m.getData(i, k), j, k); //* a'(j, k) = a(j, k) - u * a(i, k)
             }
         }
@@ -158,7 +189,7 @@ function gaussElimination(matrix){
         for (let j = i + 1; j < n; j++) {
             sum += m.getData(i, j) * x[j];                  //* sum = a(i, j) * x(j)
         }
-        x[i] = (m.getData(i, n) - sum) / m.getData(i, i) ;
+        x[i] = (m.getData(i, n) - sum) / m.getData(i, i);
         //* x(i) = (a(i, n) - sum) / a(i, i) and check if a(i, i) != 0
         x[i] = Number(x[i].toFixed(6))                      //* to fix floating point precision issues
     }
@@ -172,7 +203,7 @@ function calculate() {
     // Create augmented matrix
     const augmentedMatrix = a.map((row, i) => [...row, b[i][0]]);
     console.log(augmentedMatrix);
-    
+
     let x = gaussElimination(augmentedMatrix);
     console.log(x);
     showResults(x);
@@ -181,11 +212,17 @@ function calculate() {
 function initialize() {
     generateMatrices(); //? เรียกใช้ generateMatrices() เมื่อโหลดหน้าเว็บครั้งแรกด้วยค่าเริ่มต้น 3x3
 
+    const plusBtn = document.getElementById('plus');
+    const minusBtn = document.getElementById('minus');
     const createMatrix = document.getElementById('createMatrix');
     const calculateButton = document.getElementById('calculateBtn');
+    const sizeInput = document.getElementById('matrixSize');
 
+    minusBtn.addEventListener('click', minus_Btn)
+    plusBtn.addEventListener('click', plus_Btn)
     createMatrix.addEventListener('click', generateMatrices);
     calculateButton.addEventListener('click', calculate);
+    sizeInput.addEventListener('change', generateMatrices);
 }
 
 document.addEventListener('DOMContentLoaded', initialize);
