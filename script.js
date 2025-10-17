@@ -48,7 +48,7 @@ function generateMatrices() {
             const input = document.createElement('input');
             input.type = 'number';
             input.name = `a${i}${j}`;
-            input.value = 0;
+            input.value = `0`;
 
             const label = document.createElement('div');
             label.className = 'matrix-label';
@@ -70,7 +70,7 @@ function generateMatrices() {
         const input = document.createElement('input');
         input.type = 'number';
         input.name = `b${i}1`;
-        input.value = 0;
+        input.value = `0`;
 
         inputContainer.appendChild(input);
         matrixDiv.appendChild(inputContainer);
@@ -100,37 +100,7 @@ function getMatrixValues(prefix) {
     return matrix;
 }
 
-//? show all the results of the matrix 
-function showResults(matrix) {
-    if (currentSize === 0) {
-        alert("กรุณากด 'สร้างเมทริกซ์' ก่อน");
-        return;
-    }
-
-    // แสดงผลลัพธ์
-    const resultsDiv = document.getElementById('results');
-    resultsDiv.innerHTML = ''; // Clear previous results
-
-    // สร้าง HTML สำหรับเวกเตอร์ผลลัพธ์
-    const resultMatrix = document.createElement('div');
-    resultMatrix.className = 'matrix';
-
-    //? map the matrix to show a result of the matrix
-    matrix.forEach((value, index) => {
-        value = isNaN(value) ? 0 : value; //? check if a value is NaN
-
-        //? add the element to show a result of the matrix
-        const result = document.createElement('span');
-        result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
-        result.className = 'matrix-label';
-        resultMatrix.appendChild(result);
-    });
-
-    resultsDiv.appendChild(resultMatrix);
-}
-
-
-//AI
+//! AI
 function gaussElimination(matrix) {
     const m = new Matrix(matrix);
     const n = m.length();
@@ -171,6 +141,36 @@ function gaussElimination(matrix) {
     return x;
 }
 
+//? show all the results of the matrix 
+function showResults(matrix) {
+    if (currentSize === 0) {
+        alert("กรุณากด 'สร้างเมทริกซ์' ก่อน");
+        return;
+    }
+
+    // แสดงผลลัพธ์
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.innerHTML = ''; // Clear previous results
+
+    // สร้าง HTML สำหรับเวกเตอร์ผลลัพธ์
+    const resultMatrix = document.createElement('div');
+    resultMatrix.className = 'matrix';
+
+    //? map the matrix to show a result of the matrix
+    matrix.forEach((value, index) => {
+        value = isNaN(value) ? 0 : value; //? check if a value is NaN
+
+        //? add the element to show a result of the matrix
+        const result = document.createElement('span');
+        result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
+        result.className = 'matrix-label';
+        resultMatrix.appendChild(result);
+    });
+
+    resultsDiv.appendChild(resultMatrix);
+}
+
+//? calculate the result of the matrix
 function calculate() {
     const a = getMatrixValues('a');
     const b = getMatrixValues('b');
@@ -184,6 +184,7 @@ function calculate() {
     showResults(x);
 }
 
+//? initialize the document
 function initialize() {
     generateMatrices(); //? เรียกใช้ generateMatrices() เมื่อโหลดหน้าเว็บครั้งแรกด้วยค่าเริ่มต้น 3x3
 
