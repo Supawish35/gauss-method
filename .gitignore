@@ -94,3 +94,8 @@ http-client.private.env.json
 .history/
 *.app
 .snapshots/*
+/.idea/.gitignore
+/.idea/betterCommentsSettings.xml
+/.idea/gauss-method.iml
+/.idea/modules.xml
+/.idea/vcs.xml
