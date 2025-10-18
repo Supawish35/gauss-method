@@ -36,9 +36,15 @@ function generateMatrices() {
 
     const matrixDiv = document.createElement('div');
     matrixDiv.className = 'matrix';
-    matrixDiv.style.gridTemplateColumns = `repeat(${N + 2}, auto)`; // N columns for A, 1 for =, 1 for B
-
+    matrixDiv.style.gridTemplateColumns = `repeat(${N + 3}, auto)`; // N columns for A, 1 for =, 1 for B
+    
     for (let i = 1; i <= N; i++) {
+        //? Row number label
+        const rowLabel = document.createElement('div');
+        rowLabel.className = 'matrix-label input-group';
+        rowLabel.innerHTML = `${i}.`;
+        matrixDiv.appendChild(rowLabel);
+        
         for (let j = 1; j <= N; j++) {
             const inputContainer = document.createElement('div');
             inputContainer.className = 'input-group';
@@ -67,7 +73,7 @@ function generateMatrices() {
 
         const input = document.createElement('input');
         input.type = 'number';
-        input.name = `b${i}1`;
+        input.name = `a${i}${N + 1}`;
         input.value = `0`;
 
         inputContainer.appendChild(input);
@@ -80,14 +86,15 @@ function generateMatrices() {
 }
 
 //? 2. ดึงค่าเมทริกซ์จาก Form
-function getMatrixValues(prefix) {
+function getMatrixValues() {
     const N = currentSize;
     let matrix = [];
-    const columns = (prefix === 'a') ? N : 1;
+    const columns = N + 1;
+
     for (let i = 1; i <= N; i++) {
         let row = [];
         for (let j = 1; j <= columns; j++) {
-            const name = `${prefix}${i}${j}`;
+            const name = `a${i}${j}`;
             // ใช้ querySelector เพื่อหา input field ด้วย name
             const input = document.querySelector(`input[name="${name}"]`);
             // ใช้ parseFloat และ || 0 เพื่อจัดการกรณีค่าว่าง
@@ -169,11 +176,8 @@ function showResults(matrix) {
 
 //? calculate the result of the matrix
 function calculate() {
-    const a = getMatrixValues('a');
-    const b = getMatrixValues('b');
-
-    // Create augmented matrix
-    const augmentedMatrix = a.map((row, i) => [...row, b[i][0]]);
+    const augmentedMatrix = getMatrixValues();
+    console.log(augmentedMatrix);
 
     let x = gaussElimination(augmentedMatrix);
     showResults(x);
