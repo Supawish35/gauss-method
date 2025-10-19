@@ -1,5 +1,5 @@
-export class Matrix {
-    #data;
+export default class Matrix {
+    #data ;
 
     constructor(data) {
         this.#data = data;

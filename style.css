@@ -60,7 +60,7 @@ input[type=number]:focus, input[type=text]:focus {
 
 .matrix-label {
     font-size: 18px;
-    font-family: "Libertinus Math", system-ui;
+    font-family: "KaTeX_Main", system-ui;
     font-weight: 400;
     font-style: normal;
 }

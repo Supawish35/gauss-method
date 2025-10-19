@@ -1,4 +1,4 @@
-import {gaussElimination} from "./gaussElimination.js";  // import Metrix class from matrix.js
+import gaussElimination from "./gaussElimination.js";  // import Metrix class from matrix.js
 
 let currentSize = 0; //! global variable
 
@@ -40,7 +40,7 @@ function minus_Btn() {
     }
 }
 
-//? 1. สร้างช่องกรอกค่าเมทริกซ์ตามขนาด N
+//? Generate the matrix and show it in the document
 function generateMatrices() {
     const sizeInput = document.getElementById('matrixSize');
     const N = parseInt(sizeInput.value);
@@ -99,11 +99,10 @@ function generateMatrices() {
     }
 
     container.appendChild(matrixDiv);
-
     document.getElementById('results').innerHTML = '<p>พร้อมสำหรับการคำนวณแล้ว</p>';
 }
 
-//? 2. ดึงค่าเมทริกซ์จาก Form
+//? Get data from the matrix
 function getMatrixValues() {
     const N = currentSize;
     let matrix = [];
@@ -122,7 +121,6 @@ function getMatrixValues() {
     }
     return matrix;
 }
-
 
 //? show all the results of the matrix 
 function showResults(matrix) {
