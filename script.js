@@ -2,23 +2,42 @@ import {Matrix} from "./matrix.js";  // import Metrix class from matrix.js
 
 let currentSize = 0; //! global variable
 
+//? check the size of the matrix and return false if the size is not valid and set the size to the default value
+function checkSize(button){
+    const sizeInput = document.getElementById('matrixSize');
+    const sizeValue = parseInt(sizeInput.value);
+    
+    if (button === `plus` && (sizeValue >= 7 || isNaN(sizeValue)) || sizeValue > 7) {
+        sizeInput.value = `7`;
+        generateMatrices();
+        return false;
+    }
+    
+    if (button === `minus` && (sizeValue <= 2 || isNaN(sizeValue)) || sizeValue < 2){
+        sizeInput.value = `2`;
+        generateMatrices();
+        return false;
+    }
+    
+    return !isNaN(sizeValue);
+}
+
 //? plus function
 function plus_Btn() {
     const sizeInput = document.getElementById('matrixSize');
-    if (sizeInput.value === `7`) {
-        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7`);
+    if (checkSize(`plus`)) {  
+        sizeInput.value = String(parseInt(sizeInput.value) + 1) ;
+        generateMatrices();
     }
-    sizeInput.value = parseInt(sizeInput.value) + 1;
-    generateMatrices();
 }
 
+//? minus function
 function minus_Btn() {
     const sizeInput = document.getElementById('matrixSize');
-    if (sizeInput.value === `2`) {
-        return alert(`กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7`);
+    if (checkSize(`minus`)) {
+        sizeInput.value = String(parseInt(sizeInput.value) - 1);
+        generateMatrices();
     }
-    sizeInput.value = parseInt(sizeInput.value) - 1;
-    generateMatrices();
 }
 
 //? 1. สร้างช่องกรอกค่าเมทริกซ์ตามขนาด N
@@ -26,8 +45,7 @@ function generateMatrices() {
     const sizeInput = document.getElementById('matrixSize');
     const N = parseInt(sizeInput.value);
 
-    if (N < 2 || N > 7 || isNaN(N)) {
-        alert("กรุณากรอกขนาดเมทริกซ์ระหว่าง 2 ถึง 7");
+    if (!checkSize()) {
         return;
     }
     currentSize = N;
@@ -148,11 +166,6 @@ function gaussElimination(matrix) {
 
 //? show all the results of the matrix 
 function showResults(matrix) {
-    if (currentSize === 0) {
-        alert("กรุณากด 'สร้างเมทริกซ์' ก่อน");
-        return;
-    }
-
     // แสดงผลลัพธ์
     const resultsDiv = document.getElementById('results');
     resultsDiv.innerHTML = ''; // Clear previous results
@@ -189,13 +202,11 @@ function initialize() {
 
     const plusBtn = document.getElementById('plus');
     const minusBtn = document.getElementById('minus');
-    const createMatrix = document.getElementById('createMatrix');
     const calculateButton = document.getElementById('calculateBtn');
     const sizeInput = document.getElementById('matrixSize');
 
     minusBtn.addEventListener('click', minus_Btn)
     plusBtn.addEventListener('click', plus_Btn)
-    createMatrix.addEventListener('click', generateMatrices);
     calculateButton.addEventListener('click', calculate);
     sizeInput.addEventListener('input', generateMatrices);
 }
