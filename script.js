@@ -1,32 +1,33 @@
 import gaussElimination from "./gaussElimination.js";  // import Metrix class from matrix.js
+import katex from 'https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.mjs';
 
 let currentSize = 0; //! global variable
 
 //? check the size of the matrix and return false if the size is not valid and set the size to the default value
-function checkSize(button){
+function checkSize(button) {
     const sizeInput = document.getElementById('matrixSize');
     const sizeValue = parseInt(sizeInput.value);
-    
+
     if (button === `plus` && (sizeValue >= 7 || isNaN(sizeValue)) || sizeValue > 7) {
         sizeInput.value = `7`;
         generateMatrices();
         return false;
     }
-    
-    if (button === `minus` && (sizeValue <= 2 || isNaN(sizeValue)) || sizeValue < 2){
+
+    if (button === `minus` && (sizeValue <= 2 || isNaN(sizeValue)) || sizeValue < 2) {
         sizeInput.value = `2`;
         generateMatrices();
         return false;
     }
-    
+
     return !isNaN(sizeValue);
 }
 
 //? plus function
 function plus_Btn() {
     const sizeInput = document.getElementById('matrixSize');
-    if (checkSize(`plus`)) {  
-        sizeInput.value = String(parseInt(sizeInput.value) + 1) ;
+    if (checkSize(`plus`)) {
+        sizeInput.value = String(parseInt(sizeInput.value) + 1);
         generateMatrices();
     }
 }
@@ -55,14 +56,14 @@ function generateMatrices() {
     const matrixDiv = document.createElement('div');
     matrixDiv.className = 'matrix';
     matrixDiv.style.gridTemplateColumns = `repeat(${N + 3}, auto)`; // N columns for A, 1 for =, 1 for B
-    
+
     for (let i = 1; i <= N; i++) {
         //? Row number label
         const rowLabel = document.createElement('div');
         rowLabel.className = 'matrix-label input-group';
         rowLabel.innerHTML = `${i}.`;
         matrixDiv.appendChild(rowLabel);
-        
+
         for (let j = 1; j <= N; j++) {
             const inputContainer = document.createElement('div');
             inputContainer.className = 'input-group';
@@ -99,7 +100,7 @@ function generateMatrices() {
     }
 
     container.appendChild(matrixDiv);
-    document.getElementById('results').innerHTML = '<p>พร้อมสำหรับการคำนวณแล้ว</p>';
+    document.getElementById('results').innerHTML = '<p>กรุณากดปุ่ม \'คำนวณ\' เพื่อแสดงผลลัพธ์</p>';
 }
 
 //? Get data from the matrix
@@ -136,9 +137,9 @@ function showResults(matrix) {
     matrix.forEach((value, index) => {
         value = isNaN(value) ? 0 : value; //? check if a value is NaN
         //? add the element to show a result of the matrix
-        const result = document.createElement('span');
+        const result = document.createElement('p');
         result.innerHTML = `X<sub>${index + 1}</sub> = ${value.toFixed(4)}`;
-        result.className = 'matrix-label';
+        result.className = 'result-equation';
         resultMatrix.appendChild(result);
     });
 
@@ -148,9 +149,15 @@ function showResults(matrix) {
 //? calculate the result of the matrix
 function calculate() {
     const augmentedMatrix = getMatrixValues();
-    console.log(augmentedMatrix);
+    const solution = document.getElementById('solution');
+    const [x, html] = gaussElimination(augmentedMatrix);
+    solution.innerHTML = html;
+    
+    const ex = document.querySelectorAll('#ex');
 
-    let x = gaussElimination(augmentedMatrix);
+    ex.forEach((ex) => {
+        katex.render(ex.textContent, ex, { throwOnError: false, displayMode: true });
+    })
     showResults(x);
 }
 

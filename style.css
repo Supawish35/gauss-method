@@ -144,3 +144,50 @@ h3 {
     margin-top: 20px;
     text-align: center;
 }
+
+
+#solution {
+    margin: 20px 40px;
+}
+
+#solution h2 {
+    color: #2c3e50;
+    margin-bottom: 30px;
+    font-size: 1.8em;
+    text-align: left;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 15px;
+}
+
+#solution div[id^="ex"] {
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin: 10px 0;
+    overflow-x: auto;
+}
+
+#solution b {
+    color: #3498db;
+    font-size: 1.1em;
+    display: inline-block;
+    margin: 15px 0 10px 0;
+}
+
+#solution span {
+    line-height: 1.6;
+    color: #34495e;
+}
+
+#solution .katex {
+    font-size: 1.3em;
+}
+
+#solution .katex-display {
+    margin: 1em 0;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+

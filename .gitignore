@@ -101,3 +101,5 @@ http-client.private.env.json
 /.idea/vcs.xml
 /.idea/jsLibraryMappings.xml
 /.idea/misc.xml
+/.github/copilot-instructions.md
+/package-lock.json
