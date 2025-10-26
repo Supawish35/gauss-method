@@ -142,7 +142,6 @@ function showResults(matrix) {
         result.className = 'result-equation';
         resultMatrix.appendChild(result);
     });
-
     resultsDiv.appendChild(resultMatrix);
 }
 
@@ -152,11 +151,11 @@ function calculate() {
     const solution = document.getElementById('solution');
     const [x, html] = gaussElimination(augmentedMatrix);
     solution.innerHTML = html;
-    
+
     const ex = document.querySelectorAll('#ex');
 
     ex.forEach((ex) => {
-        katex.render(ex.textContent, ex, { throwOnError: false, displayMode: true });
+        katex.render(ex.textContent, ex, {throwOnError: false, displayMode: true});
     })
     showResults(x);
 }

@@ -7,7 +7,49 @@ function matrixToHtml(matrix) {
         let m = matrix.getData(i);
         html += m.join(`&`) + `\\\\`;
     }
-    html += `\\end{array}\\end{bmatrix}</span>`;
+    return html += `\\end{array}\\end{bmatrix}</span>`;
+}
+
+//? Function that converts matrix to System of linear equations
+function matrixToSLE(matrix) {
+    let html = `<span id="ex">\\begin{align}`;
+
+    for (let i = 0; i < matrix.length(); i++) {
+        for (let j = i; j < matrix.length(); j++) {
+            let m = matrix.getData(i, j);
+            html += m + `x_{${j + 1}} `;
+            if (j < matrix.length() - 1) { //? To prevent the last element from being added with a plus or minus sign
+                html += (m < 0) ? `- ` : `+ `;
+            }
+        }
+        html += `&= ${matrix.getData(i, matrix.length())} \\nonumber\\\\`;
+    }
+
+    return html += `\\end{align}</span>`;
+}
+
+//? console.log(matrixToSLE(new Matrix([[1, 2, 3, 'c'], [0, 5, 6, 'c'], [0, 0, 9, 'c']])))
+
+function transpose(matrix, x) {
+    let html = `<span id="ex">\\begin{align}`;
+    const n = matrix.length();
+
+    for (let i = n - 1; i >= 0; i--) {
+        html += `x_{${i + 1}} &= \\frac{${matrix.getData(i, n)}`;
+
+        let sumForDisplay = "";
+        for (let j = i + 1; j < n; j++) {
+            const value = matrix.getData(i, j);
+            if (value < 0) {
+                sumForDisplay += ` + (${-value})(${x[j]})`;
+            } else {
+                sumForDisplay += ` - (${value})(${x[j]})`;
+            }
+        }
+        html += sumForDisplay;
+        html += `}{${matrix.getData(i, i)}} = ${x[i]} \\nonumber\\\\`;
+    }
+    html += `\\end{align}</span>`;
     return html;
 }
 
@@ -75,15 +117,26 @@ export default function gaussElimination(matrix) {
     //? Back substitution step
     //! the last step of the algorithm
     let x = new Array(n).fill(0);
-    for (let i = n - 1; i >= 0; i--) {
+    for (let i = n - 1; i >= 0; i--) { //* Start from the last row and work backwards
         let sum = 0;
-        for (let j = i + 1; j < n; j++) {
+        for (let j = i + 1; j < n; j++) { //? Find the summary first, then subtract it from the pivot
             sum += m.getData(i, j) * x[j]; //* sum = a(i, j) * x(j)
         }
-        x[i] = (m.getData(i, n) - sum) / m.getData(i, i);
-        //* x(i) = (a(i, n) - sum) / a(i, i) and check if a(i, i) != 0
+
+        if (m.getData(i, i) !== 0) { //* check if a(i, i) != 0
+            x[i] = (m.getData(i, n) - sum) / m.getData(i, i); //* x(i) = (a(i, n) - sum) / a(i, i) and
+        } else {
+            x[i] = NaN;
+        }
+
         x[i] = Number(x[i].toFixed(6)) //* to fix floating point precision issues
     }
 
-    return [x, solution += `<hr>`];
+    solution += `<div><b>ขั้นตอนที่ ${step++}</b> ทำการแทนค่าย้อนกลับ (Back substitution step)</div>
+    <p style="text-indent: 1.5em">ขั้นตอนนี้เป็นขั้นตอนสุดท้าย ลำดับแรกทำการจัดเมทริกซ์แต่งเติมให้อยู่ในรูปของระบบสมการเชิงเส้นจะได้</p>
+    ${matrixToSLE(m)}
+    <p>ลำดับต่อมาทำการหาค่าตอบจากสมการมีค่าดังนี้</p>
+    ${transpose(m, x)}`;
+
+    return [x, solution += `<hr>`]; //* return the answer and the solution with underline
 }
