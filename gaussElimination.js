@@ -5,6 +5,7 @@ function matrixToHtml(matrix) {
     html += `\\begin{bmatrix}\\begin{array}{` + `c`.repeat(matrix.length()) + `|c}`;
     for (let i = 0; i < matrix.length(); i++) {
         let m = matrix.getData(i);
+        m.forEach((m) => {m.toFixed(4); return m;});
         html += m.join(`&`) + `\\\\`;
     }
     return html += `\\end{array}\\end{bmatrix}</span>`;
@@ -40,6 +41,7 @@ function transpose(matrix, x) {
         let sumForDisplay = "";
         for (let j = i + 1; j < n; j++) {
             const value = matrix.getData(i, j);
+            value.toFixed(4);
             if (value < 0) {
                 sumForDisplay += ` + (${-value})(${x[j]})`;
             } else {
@@ -101,13 +103,15 @@ export default function gaussElimination(matrix) {
 
             const u = m.getData(j, i) / m.getData(i, i); //* u in formula
             for (let k = i; k < n + 1; k++) {
-                if (k < n) {
-                    solution += `a'_{${j + 1}${k + 1}} &= ${m.getData(j, k)} - \\bigg(\\frac{${m.getData(j, i)}}{${m.getData(i, i)}}\\bigg) \\times ${m.getData(i, k)} \\nonumber \\\\`
-                } else {
-                    solution += `c'_{${j + 1}} &= ${m.getData(j, k)} - \\bigg(\\frac{${m.getData(j, i)}}{${m.getData(i, i)}}\\bigg) \\times ${m.getData(i, k)} \\nonumber \\\\`
-                }
+                const ajk = m.getData(j, k) - u * m.getData(i, k)
+                m.setData(ajk, j, k); //* a'(j, k) = a(j, k) - u * a(i, k)
 
-                m.setData(m.getData(j, k) - u * m.getData(i, k), j, k); //* a'(j, k) = a(j, k) - u * a(i, k)
+                //? Display the result
+                if (k < n) {
+                    solution += `a'_{${j + 1}${k + 1}} &= ${m.getData(j, k)} - \\bigg(\\frac{${m.getData(j, i)}}{${m.getData(i, i)}}\\bigg) \\times ${m.getData(i, k)} = ${ajk}\\nonumber \\\\`
+                } else {
+                    solution += `c'_{${j + 1}} &= ${m.getData(j, k)} - \\bigg(\\frac{${m.getData(j, i)}}{${m.getData(i, i)}}\\bigg) \\times ${m.getData(i, k)} = ${ajk}\\nonumber \\\\`
+                }
             }
             solution += `\\end{align}</span>`
         }
